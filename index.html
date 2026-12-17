@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ding Chen 的个人主页，收录论文、项目和资料。">
+  <title>陈鼎 · Ding CHEN | 福建理工大学管理学院</title>
+  <link rel="canonical" href="https://georgechan-cn.github.io/">
+  <style>
+    :root{color-scheme:light;--ink:#1d1d1f;--muted:#6e6e73;--blue:#0066cc;--surface:#f5f5f7;--line:#dedee3}
+    *{box-sizing:border-box}
+    body{margin:0;background:white;color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}
+    a{color:var(--blue);text-decoration:none}
+    a:hover{text-decoration:underline}
+    a:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:4px}
+    .wrap{width:min(1040px,calc(100% - 48px));margin-inline:auto}
+    .top{border-bottom:1px solid var(--line);background:white}
+    .top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:58px}
+    nav{display:flex;gap:clamp(12px,4vw,32px);font-size:14px}
+    nav a{color:#424245;padding-block:10px}
+    @media(min-width:900px){
+      .wrap{width:min(1040px,calc(100% - 240px))}
+      .top,.top .wrap{display:contents}
+      .home-section-nav{
+        position:fixed;z-index:2;top:clamp(72px,18vh,160px);right:16px;width:100px;
+        display:grid;gap:2px;padding:6px;border:1px solid var(--line);border-radius:14px;background:#fff
+      }
+      .home-section-nav a{display:block;padding:6px 8px;border-radius:8px}
+      .home-section-nav a:hover,.home-section-nav a:focus-visible{background:#eaf3ff;color:var(--blue);text-decoration:none}
+    }
+    @media(max-width:899px){
+      .top{position:sticky;top:0;z-index:2}
+      .home-section-nav{flex-wrap:wrap;gap:0 12px}
+      section[id]{scroll-margin-top:112px}
+    }
+    .hero{background:#fff;border-bottom:1px solid var(--line)}
+    .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,180px);gap:clamp(24px,6vw,72px);align-items:center}
+    .bio{padding:clamp(28px,4vw,48px) 0}
+    .portrait{display:block;justify-self:center;width:min(100%,168px);height:auto;aspect-ratio:1;object-fit:cover;object-position:center 25%;border-radius:50%;border:1px solid var(--line)}
+    .english-name{margin-top:8px;color:#515154;font-size:clamp(17px,2.2vw,24px);font-weight:500;letter-spacing:.01em}
+    h1,h2,h3,p{margin:0}
+    h1{font-size:clamp(42px,8vw,72px);line-height:1.05;letter-spacing:-.05em;font-weight:600}
+    .intro{margin:20px 0 0;max-width:42em;color:#515154;font-size:clamp(15px,1.6vw,17px);line-height:1.8;overflow-wrap:anywhere}
+    .profile-role{margin-top:12px;color:#424245;font-weight:600}
+    .profile-contact{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:8px;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+    .profile-share{margin-top:16px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--blue);font:inherit;font-size:14px;cursor:pointer}
+    .profile-share:hover{background:var(--surface)}
+    .profile-share:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+    .profile-share-status{color:var(--muted);font-size:13px}
+    .profile-share-menu{position:relative;display:inline-block;text-align:left}
+    summary.profile-share{list-style:none}
+    summary.profile-share::-webkit-details-marker{display:none}
+    .profile-share-options{position:absolute;z-index:3;top:calc(100% + 6px);left:0;min-width:176px;padding:4px;border:1px solid var(--line);border-radius:12px;background:#fff;box-shadow:0 4px 16px #1d1d1f12}
+    .profile-share-options :is(button,a){display:block;width:100%;padding:8px 10px;border:0;border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}
+    .profile-share-options :is(button,a):is(:hover,:focus-visible){background:var(--surface);color:var(--blue)}
+    .profile-share-url{width:min(100%,360px);margin-top:6px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:13px}
+    @media print{
+      @page{margin:14mm}
+      .top,[data-home-share],.paper-view{display:none!important}
+      .wrap{width:100%}
+      .hero .wrap{grid-template-columns:minmax(0,1fr) 100px;gap:16px;text-align:left}
+      .portrait{grid-row:auto;width:96px;margin:0}
+      .bio{padding:12px 0}
+      main>.wrap{padding-block:20px}
+      .paper,.education-list li{break-inside:avoid}
+      h2,h3{break-after:avoid}
+    }
+    .profile-section{margin-bottom:40px}
+    .education-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+    .education-list li{display:grid;grid-template-columns:10rem minmax(0,1fr);gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+    .education-date{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+    .service-list{margin:0;padding-left:1.25em;color:#424245}
+    .service-list li+li{margin-top:4px}
+    @media(max-width:640px){.top .wrap{flex-wrap:wrap;gap:0 12px;padding-block:6px}nav{flex-wrap:wrap;gap:0 12px}.profile-contact{justify-content:center}.education-list li{grid-template-columns:1fr;gap:2px}}
+    @media(max-width:640px){
+      .hero .wrap{grid-template-columns:1fr;gap:0;text-align:center}
+      .portrait{grid-row:1;width:96px;margin-top:24px}
+      .bio{padding:18px 0 24px}
+      .english-name{margin-top:6px}
+      .intro{margin:14px auto 0;text-align:start}
+    }
+    main>.wrap{padding-block:56px 72px}
+    section[id]{scroll-margin-top:24px}
+    .section-heading{display:flex;justify-content:space-between;align-items:baseline;gap:16px;margin-bottom:20px}
+    h2{font-size:clamp(28px,5vw,40px);line-height:1.15;letter-spacing:-.035em;font-weight:600}
+    .section-heading span,.authors,.venue,.empty{color:var(--muted)}
+    .papers{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+    .paper-group+.paper-group{margin-top:32px}
+    .paper-group h3.paper-group-title{margin-bottom:10px;font-size:20px}
+    .paper-view{display:flex;align-items:center;gap:8px;margin:12px 0 20px;color:var(--muted);font-size:14px}
+    .paper-view select{padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit}
+    .paper-view select:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+    .paper{display:grid;grid-template-columns:5rem minmax(0,1fr);gap:16px;padding:24px 0;border-bottom:1px solid var(--line)}
+    .year{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums}
+    h3{font-size:clamp(17px,2.5vw,21px);line-height:1.35;font-weight:600;overflow-wrap:anywhere}
+    .authors,.venue{margin-top:6px;font-size:14px;overflow-wrap:anywhere}
+    .authors strong{color:var(--ink)}
+    .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+    .tag{padding:2px 9px;border-radius:999px;background:var(--surface);color:#515154;font-size:12px}
+    .more{margin-block:56px 40px}
+    .more .paper{grid-template-columns:7rem minmax(0,1fr)}
+    @media(max-width:600px){.more .paper{grid-template-columns:1fr}}
+    #resources{margin-top:48px}
+    .empty{margin-top:8px;font-size:14px}
+    @media(max-width:600px){.wrap{width:calc(100% - 32px)}.paper{grid-template-columns:1fr;gap:4px;padding:20px 0}main>.wrap{padding-block:36px 48px}}
+  </style>
+</head>
+<body>
+  <header class="top"><div class="wrap">
+    <nav class="home-section-nav" aria-label="主页目录"><a href="#intro">个人简介</a><a href="#education">教育经历</a><a href="#service">社会兼职</a><a href="#papers">学术论文</a><a href="#projects">科研项目</a><a href="#teaching">讲授课程</a></nav>
+  </div></header>
+  <main>
+    <section class="hero" id="intro" aria-labelledby="name"><div class="wrap">
+      <div class="bio">
+        <h1 id="name">陈鼎</h1>
+        <p class="english-name" lang="en">Ding CHEN</p>
+        <p class="profile-role">讲师 · 硕士生导师</p>
+        <p class="profile-contact"><span>福建理工大学管理学院</span><a href="mailto:dingchen@fjut.edu.cn">dingchen@fjut.edu.cn</a></p>
+        <p class="intro">陈鼎，男，1995年生，福建福鼎人，博士，硕士生导师。现任福建理工大学管理学院物流工程与管理系专任教师。博士毕业于法国巴黎萨克雷大学与福州大学（联合培养）。主要从事可持续食品供应链优化与运营管理等领域的教学与科研工作。目前在 <i lang="en">Omega</i> (ABS-3)、<i lang="en">International Journal of Production Research</i> (ABS-3) 以及 <i lang="en">IEEE Transactions on Intelligent Transportation Systems</i> (FMS-B) 等管理科学与交通工程领域的主流国际期刊及会议上发表、录用学术论文 7 篇，并兼任多个国内外主流学术期刊的匿名审稿人。</p>
+        
+      </div>
+      <img class="portrait" src="portrait.png" width="1060" height="1484" fetchpriority="high" alt="陈鼎个人照片">
+    </div></section>
+    <div class="wrap">
+      <section class="profile-section" id="education" aria-labelledby="education-title">
+        <div class="section-heading"><h2 id="education-title">教育经历</h2></div>
+        <ul class="education-list">
+          <li><span class="education-date"><time datetime="2020-09">2020.09</time> – <time datetime="2025-12">2025.12</time></span><span><strong>巴黎萨克雷大学 / 福州大学</strong> · 联合培养博士研究生（计算机数学、管理系统工程）</span></li>
+          <li><span class="education-date"><time datetime="2018-09">2018.09</time> – <time datetime="2020-07">2020.07</time></span><span><strong>福州大学</strong> · 硕士研究生（管理科学与工程）</span></li>
+          <li><span class="education-date"><time datetime="2014-09">2014.09</time> – <time datetime="2018-07">2018.07</time></span><span><strong>曲阜师范大学</strong> · 本科（物流管理）</span></li>
+        </ul>
+      </section>
+      <section class="profile-section" id="service" aria-labelledby="service-title">
+        <div class="section-heading"><h2 id="service-title">社会兼职</h2><span>期刊审稿人</span></div>
+        <ul class="service-list">
+          <li lang="en">International Journal of Production Research</li>
+          <li lang="en">IEEE Transactions on Intelligent Transportation Systems</li>
+          <li>《福州大学学报》（哲学社会科学版）</li>
+        </ul>
+      </section>
+      <section id="papers" aria-labelledby="papers-title">
+        <div class="section-heading"><h2 id="papers-title">学术论文</h2><span>7 篇</span></div>
+
+        <p class="empty">引用次数来自 <a href="https://www.crossref.org/" target="_blank" rel="noopener noreferrer">Crossref</a>，查询于 <time datetime="2026-12-17">2026 年 12 月 17 日</time>。</p>
+        <p class="empty">中科院分区采用 2025 年 3 月升级版的大类分区。JCR 分区采用 2026 年 6 月发布版。</p>
+        <label class="paper-view">查看方式 <select onchange="
+          const groups=document.getElementById('publication-groups');
+          const papers=Array.from(groups.querySelectorAll('li.paper'));
+          const themes=['闭环食品供应链','家庭护理人员路径与调度','物理互联网与超互联物流','共享单车与城市出行'];
+          const views=this.value==='topic'?themes:this.value==='time'?['按发表时间（由新到旧）']:['期刊论文','会议论文'];
+          const sections=views.map((title,index)=>{
+            const items=papers.filter(paper=>this.value==='time'||Number(paper.dataset[this.value])===index);
+            items.sort((a,b)=>this.value==='time'?Number(b.dataset.date)-Number(a.dataset.date):Number(a.dataset.order)-Number(b.dataset.order));
+            const section=document.createElement('section');
+            section.className='paper-group';
+            const heading=document.createElement('h3');
+            heading.className='paper-group-title';heading.id='publication-group-'+index;heading.textContent=title;
+            section.setAttribute('aria-labelledby',heading.id);
+            const list=document.createElement('ol');list.className='papers';list.lang='en';list.append(...items);
+            section.append(heading,list);
+            return section;
+          });
+          groups.replaceChildren(...sections);
+        ">
+          <option value="venue">按刊会</option><option value="topic">按主题</option><option value="time">按时间</option>
+        </select></label>
+        <div id="publication-groups">
+        <section class="paper-group" aria-labelledby="journals-title">
+        <h3 class="paper-group-title" id="journals-title">期刊论文</h3>
+        <ol class="papers" lang="en">
+          <li class="paper" data-venue="0" data-topic="0" data-date="20261000" data-order="1"><time class="year" datetime="2026">2026</time><article>
+            <h3>Sustainable food closed-loop supply chain resilience improvement problem</h3>
+            <p class="authors"><strong>Ding Chen</strong>, Feng Chu, Ming Liu, Junkai He, and Shijin Wang</p>
+            <p class="venue"><cite>Omega</cite>, 2026, 144, 103581 · <a href="https://doi.org/10.1016/j.omega.2026.103581" target="_blank" rel="noopener noreferrer">10.1016/j.omega.2026.103581</a></p>
+            <div class="tags"><span class="tag" lang="zh-CN">第一作者</span><span class="tag">ABS-3</span><span class="tag">FMS-B</span><span class="tag" lang="zh-CN">SSCI</span><span class="tag" lang="zh-CN">SCIE</span><span class="tag">JCR Q1</span><span class="tag" lang="zh-CN">中科院管理学 2 区</span><span class="tag" lang="zh-CN">被引 1 次</span></div>
+          </article></li>
+          <li class="paper" data-venue="0" data-topic="0" data-date="20250400" data-order="2"><time class="year" datetime="2025">2025</time><article>
+            <h3>A distribution-free-based approach for stochastic food closed-loop supply chain</h3>
+            <p class="authors"><strong>Ding Chen</strong>, Feng Chu, Ming Liu, and Yufei Huang</p>
+            <p class="venue"><cite>International Journal of Production Research</cite>, 2025, 63(7), 2526–2555 · <a href="https://doi.org/10.1080/00207543.2024.2406994" target="_blank" rel="noopener noreferrer">10.1080/00207543.2024.2406994</a></p>
+            <div class="tags"><span class="tag" lang="zh-CN">第一作者</span><span class="tag">ABS-3</span><span class="tag">FMS-B</span><span class="tag" lang="zh-CN">SCIE</span><span class="tag">JCR Q1</span><span class="tag" lang="zh-CN">中科院工程技术 2 区</span><span class="tag" lang="zh-CN">被引 11 次</span></div>
+          </article></li>
+          <li class="paper" data-venue="0" data-topic="0" data-date="20251100" data-order="3"><time class="year" datetime="2025">2025</time><article>
+            <h3>Integrated Production-Transportation Planning for Supply Chain With Perishable Food and Shared Returnable Transport Items</h3>
+            <p class="authors"><strong>Ding Chen</strong>, Feng Chu, Shijin Wang, Peng Wu, and Yunfei Fang</p>
+            <p class="venue"><cite>IEEE Transactions on Intelligent Transportation Systems</cite>, 2025, 26(11), 19562–19581 · <a href="https://doi.org/10.1109/TITS.2025.3617220" target="_blank" rel="noopener noreferrer">10.1109/TITS.2025.3617220</a></p>
+            <div class="tags"><span class="tag" lang="zh-CN">第一作者</span><span class="tag">FMS-B</span><span class="tag" lang="zh-CN">SCIE</span><span class="tag">JCR Q1</span><span class="tag">CCF-B</span><span class="tag" lang="zh-CN">中科院计算机科学 2 区</span><span class="tag" lang="zh-CN">被引 5 次</span></div>
+          </article></li>
+          <li class="paper" data-venue="0" data-topic="1" data-date="20261207" data-order="5"><time class="year" datetime="2026-12-07">2026</time><article>
+            <h3>Bi-Objective Optimization of Collaborative Multi-Depot Home Health Care Routing and Scheduling</h3>
+            <p class="authors">Yunfei Fang, Jing Liu, and <strong>Ding Chen</strong></p>
+            <p class="venue"><cite>Systems</cite>, 2026, 14(12), 1580 · <a href="https://doi.org/10.3390/systems14121580" target="_blank" rel="noopener noreferrer">10.3390/systems14121580</a></p>
+            <div class="tags"><span class="tag" lang="zh-CN">通讯作者</span><span class="tag">SSCI</span><span class="tag">JCR Q1</span><span class="tag" lang="zh-CN">中科院社会学 4 区</span><span class="tag">EI</span></div>
+          </article></li>
+        </ol></section>
+        <section class="paper-group" aria-labelledby="conferences-title">
+        <h3 class="paper-group-title" id="conferences-title">会议论文</h3>
+        <ol class="papers" lang="en">
+          <li class="paper" data-venue="1" data-topic="0" data-date="20231000" data-order="4"><time class="year" datetime="2023">2023</time><article>
+            <h3>Closed-loop food supply chain with returnable transport items and uncertain production capacity</h3>
+            <p class="authors"><strong>Ding Chen</strong>, Feng Chu, and Lijun Tian</p>
+            <p class="venue"><cite>2023 IEEE International Conference on Networking, Sensing and Control (ICNSC)</cite>, Vol. 1, pp. 1–6 · <a href="https://doi.org/10.1109/ICNSC58704.2023.10319020" target="_blank" rel="noopener noreferrer">10.1109/ICNSC58704.2023.10319020</a></p>
+            <div class="tags"><span class="tag" lang="zh-CN">第一作者</span><span class="tag" lang="zh-CN">EI 检索</span><span class="tag" lang="zh-CN">被引 1 次</span></div>
+          </article></li>
+          <li class="paper" data-venue="1" data-topic="2" data-date="20260600" data-order="6"><time class="year" datetime="2026">2026</time><article>
+            <h3>Optimization of Dynamically Hyperconnected Network Services for Heterogeneous Clients</h3>
+            <p class="authors">Junkai He, Olivier Labarthe, Zhixin Wang, and <strong>Ding Chen</strong></p>
+            <p class="venue"><cite>12th International Physical Internet Conference (IPIC 2026)</cite>, Bordeaux, France, pp. 56–65 · <a href="https://ipic2026.pi.events/sites/default/files/downloads/IPIC2026_Proceedings.pdf" target="_blank" rel="noopener noreferrer" lang="zh-CN">会议论文集</a></p>
+            <div class="tags"><span class="tag" lang="zh-CN">EI 检索</span></div>
+          </article></li>
+          <li class="paper" data-venue="1" data-topic="3" data-date="20190900" data-order="7"><time class="year" datetime="2019">2019</time><article>
+            <h3>A location-routing problem for the public bike-sharing system with service level</h3>
+            <p class="authors">Yunfei Fang, Yan Song, <strong>Ding Chen</strong>, Peng Wu, and Feng Chu</p>
+            <p class="venue"><cite>2019 International Conference on Industrial Engineering and Systems Management (IESM)</cite>, IEEE, pp. 1–5 · <a href="https://doi.org/10.1109/IESM45758.2019.8948139" target="_blank" rel="noopener noreferrer">10.1109/IESM45758.2019.8948139</a></p>
+            <div class="tags"><span class="tag" lang="zh-CN">EI 检索</span><span class="tag" lang="zh-CN">被引 3 次</span></div>
+          </article></li>
+        </ol></section>
+        </div>
+      </section>
+      <div class="more">
+        <section id="projects" aria-labelledby="projects-title">
+          <div class="section-heading"><h2 id="projects-title">科研项目</h2><span>4 项</span></div>
+          <section class="paper-group" aria-labelledby="led-title">
+          <h3 class="paper-group-title" id="led-title">主持</h3>
+          <ol class="papers">
+            <li class="paper"><time class="year" datetime="2026">2026–2032</time><article>
+              <h3>竞争环境下可复用容器回收的闭环食品供应链优化研究</h3>
+              <p class="venue">福建理工大学科研启动 · N900326020</p>
+            </article></li>
+          </ol>
+          </section>
+          <section class="paper-group" aria-labelledby="joined-title">
+            <h3 class="paper-group-title" id="joined-title">参与</h3>
+            <ol class="papers">
+              <li class="paper"><time class="year" datetime="2027">2027–2031</time><article>
+                <h3>多源不确定环境下建筑垃圾多级处置设施协同布局与网络设计</h3>
+                <p class="venue">国家自科基金面上项目</p>
+              </article></li>
+              <li class="paper"><time class="year" datetime="2022">2022–2025</time><article>
+                <h3>基于可循环包装的易腐食品生产与配送集成优化</h3>
+                <p class="venue">国家自科基金青年项目</p>
+              </article></li>
+              <li class="paper"><time class="year" datetime="2017">2017–2019</time><article>
+                <h3>城市公共自行车网络设计优化模型与算法研究</h3>
+                <p class="venue">国家自科基金青年基金项目</p>
+              </article></li>
+            </ol>
+          </section>
+        </section>
+      </div>
+      <section class="profile-section" id="teaching" aria-labelledby="teaching-title">
+        <div class="section-heading"><h2 id="teaching-title">讲授课程</h2></div>
+        <ul class="education-list">
+          <li><span class="education-date">本科生</span><strong>物联网技术</strong></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
