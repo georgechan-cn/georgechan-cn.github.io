@@ -58,7 +58,9 @@ function hall(entries){
    let latest;
    try{latest=await unlockCatalog(catalog,session)}catch{if(v===version)logout();return}
    if(v!==version)return;
-   entries=latest;draw();status.textContent='已更新 · '+new Date().toLocaleTimeString('zh-CN');
+   const changed=JSON.stringify(entries)!==JSON.stringify(latest);
+   entries=latest;draw();
+   status.textContent=(changed?'列表已更新':'暂未发现变化')+' · 共 '+entries.filter(n=>n.token).length+' 条'+(catalog.revision?' · 发布于 '+new Date(catalog.revision).toLocaleString('zh-CN'):'');
   }catch{status.textContent='更新失败，已保留当前列表，请稍后重试。'}
   finally{refresh.disabled=false;refresh.textContent='↻ 更新'}
  };
@@ -81,10 +83,25 @@ function show(n){
 }
 let version=0;
 const mirror='https://raw.githubusercontent.com/georgechan-cn/georgechan-cn.github.io/main/notices/';
+let newest=null;
 async function resource(name,fresh=false){
+ if(name!=='catalog.json')return readSource(name,['./',mirror]);
+ const requests=['./',mirror].map(base=>readSource(name,[base]));
+ const first=await Promise.any(requests);
+ const results=await Promise.race([Promise.allSettled(requests),new Promise(resolve=>setTimeout(()=>resolve([]),fresh?5500:2300))]);
+ const sources=results.filter(r=>r.status==='fulfilled').map(r=>r.value);
+ const best=(sources.length?sources:[first]).sort((a,b)=>(b.revision||0)-(a.revision||0))[0];
+ if(newest&&(newest.revision||0)>(best.revision||0)){
+  if(fresh)throw Error('stale');
+  return newest;
+ }
+ newest=best;
+ return best
+}
+async function readSource(name,bases){
  const catalog=name==='catalog.json';
 
- for(const base of fresh?[mirror,'./']:['./',mirror]){
+ for(const base of bases){
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
   try{
    const res=await fetch(base+name+(catalog?'?t='+Date.now():''),{signal:controller.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
