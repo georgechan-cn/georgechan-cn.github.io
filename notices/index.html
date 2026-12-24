@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self' https://raw.githubusercontent.com/georgechan-cn/georgechan-cn.github.io/main/notices/; base-uri 'none'; form-action 'none'">
 <title>安之通知</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#1c1c20;background:radial-gradient(ellipse at 90% 0,#dceaff,transparent 44%),#f5f5f8;min-height:100vh;font:16px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;--paper:#ffffffed;--muted:#676774;--blue:#0069da;--line:#85859929}
@@ -62,20 +62,45 @@ function show(n){
  main.replaceChildren(a)
 }
 let version=0;
+const mirror='https://raw.githubusercontent.com/georgechan-cn/georgechan-cn.github.io/main/notices/';
+async function resource(name,ref){
+ const catalog=name==='catalog.json';
+ let previous;
+ for(const base of ['./',mirror]){
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
+  try{
+   const res=await fetch(base+name+(catalog?'?t='+Date.now():''),{signal:controller.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
+   if(!res.ok)continue;
+   if(catalog){
+    const data=await res.json();
+    if(data.format!=='anzhi-v1'||!Array.isArray(data.entries))continue;
+    if(ref&&base==='./'&&!data.entries.some(e=>e.ref===ref)){previous=data.entries;continue}
+    return data.entries
+   }
+   const bytes=new Uint8Array(await res.arrayBuffer());
+   if(bytes.length>44&&!res.headers.get('Content-Type')?.includes('text/html'))return bytes
+  }catch{}finally{clearTimeout(timeout)}
+ }
+ if(previous)return previous;
+ throw Error('network')
+}
+function problem(title,detail){
+ const box=empty(title,detail),retry=el('button','重新加载','primary');
+ retry.onclick=route;box.append(retry);main.replaceChildren(box)
+}
 async function route(){
  const v=++version;main.textContent='正在载入…';window.scrollTo(0,0);
  try{
   const hash=location.hash.slice(1),match=/^([a-f0-9]{32})\.(locked|[a-f0-9]{64})$/.exec(hash);
-  const res=await fetch('./catalog.json?t='+Date.now(),{cache:'no-store'});
-  if(!res.ok)throw Error();
-  const {entries}=await res.json();if(v!==version)return;
+  if(hash&&!match)return problem('分享链接不完整','请复制包含 # 及其后所有字符的完整链接。');
+  const entries=await resource('catalog.json',match?.[1]);if(v!==version)return;
   if(!hash)return hall(entries);
-  if(!match||!entries.some(e=>e.ref===match[1]))throw Error();
+  if(!entries.some(e=>e.ref===match[1]))return problem('暂时无法打开','目录中没有这条通知。可能刚发布或已撤下，请稍后重试。');
+  if(!globalThis.crypto?.subtle)return problem('浏览器不支持解锁','请复制完整链接，在新版 Chrome、Edge 或 Safari 中打开。');
   let data;
   async function unlock(pass){
    if(!data){
-    const file=await fetch('./'+match[1]+'.bin');if(!file.ok)throw Error();
-    data=new Uint8Array(await file.arrayBuffer())
+    data=await resource(match[1]+'.bin')
    }
    const s=crypto.subtle;
    const key=pass!==null?await s.deriveKey({name:'PBKDF2',salt:data.slice(0,16),iterations:600000,hash:'SHA-256'},await s.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['decrypt']):await s.importKey('raw',Uint8Array.from(match[2].match(/../g),h=>parseInt(h,16)),'AES-GCM',false,['decrypt']);
@@ -86,8 +111,8 @@ async function route(){
   const box=el('article',null,'unlock'),form=el('form'),input=el('input'),button=el('button','查看通知','primary'),note=el('p','请输入分享人提供的访问密码。');
   input.type='password';input.placeholder='访问密码';input.required=true;input.autocomplete='off';
   form.append(input,button);box.append(el('h1','加密通知'),note,form);main.replaceChildren(box);
-  form.onsubmit=async e=>{e.preventDefault();button.disabled=true;note.textContent='正在解锁…';try{await unlock(input.value)}catch{note.textContent='无法解锁，请检查密码和网络后重试。'}finally{button.disabled=false}}
- }catch{if(v===version)main.replaceChildren(empty('暂时无法打开','分享可能已撤下、尚未生效，或网络连接失败。请稍后重试。'))}
+  form.onsubmit=async e=>{e.preventDefault();button.disabled=true;note.textContent='正在解锁…';try{await unlock(input.value)}catch(err){note.textContent=err.message==='network'?'文件尚未载入，请稍后重试。':'无法解锁，请核对访问密码。'}finally{button.disabled=false}}
+ }catch(err){if(v===version)problem('暂时无法打开',err.message==='network'?'网站和备用地址均未载入，请检查网络或稍后重试。':'无法解锁，请核对分享链接是否被修改。')}
 }
 window.addEventListener('hashchange',route);route()
 </script></body></html>
