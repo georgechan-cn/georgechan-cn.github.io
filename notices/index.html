@@ -33,7 +33,7 @@ function empty(title,note){
 function hall(entries){
  let filter='全部';
  const search=el('input'),bar=el('nav'),list=el('section');
- search.type='search';search.placeholder='搜索公开通知';search.setAttribute('aria-label',search.placeholder);
+ search.type='search';search.placeholder='搜索通知';search.setAttribute('aria-label',search.placeholder);
  function draw(){
   const rows=entries.filter(n=>n.token&&(filter==='全部'||n.topic===filter)&&n.title.toLowerCase().includes(search.value.trim().toLowerCase())).sort((a,b)=>b.published.localeCompare(a.published));
   list.replaceChildren();
@@ -41,7 +41,7 @@ function hall(entries){
    const a=el('a',null,'row'),left=el('div');a.href='#'+n.ref+'.'+n.token;
    left.append(meta(n),el('b',n.title));a.append(left,el('span',n.locked?'需密码 ›':'›'));list.append(a)
   }
-  if(!rows.length)list.append(empty(search.value||filter!=='全部'?'没有匹配的通知':'暂无公开通知','请稍后再来查看，或打开收到的单条链接。'));
+  if(!rows.length)list.append(empty(search.value||filter!=='全部'?'没有匹配的通知':'暂无通知','请稍后再来查看，或打开收到的单条链接。'));
   for(const b of bar.children)b.setAttribute('aria-pressed',b.textContent===filter)
  }
  for(const t of ['全部',...Object.keys(colors)]){const b=el('button',t);b.onclick=()=>{filter=t;draw()};bar.append(b)}
@@ -64,9 +64,9 @@ function show(n){
 }
 let version=0;
 const mirror='https://raw.githubusercontent.com/georgechan-cn/georgechan-cn.github.io/main/notices/';
-async function resource(name,ref){
+async function resource(name){
  const catalog=name==='catalog.json';
- let previous;
+
  for(const base of ['./',mirror]){
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
   try{
@@ -74,50 +74,79 @@ async function resource(name,ref){
    if(!res.ok)continue;
    if(catalog){
     const data=await res.json();
-    if(data.format!=='anzhi-v2'||!data.sealed||!Array.isArray(data.entries))continue;
-    if(ref&&base==='./'&&!data.entries.some(e=>e.ref===ref)){previous=data;continue}
+    if(data.format!=='anzhi-v3'||!data.sealed||!Array.isArray(data.grants))continue;
     return data
    }
    const bytes=new Uint8Array(await res.arrayBuffer());
    if(bytes.length>44&&!res.headers.get('Content-Type')?.includes('text/html'))return bytes
   }catch{}finally{clearTimeout(timeout)}
  }
- if(previous)return previous;
+
  throw Error('network')
 }
 function problem(title,detail){
  const box=empty(title,detail),retry=el('button','重新加载','primary');
  retry.onclick=route;box.append(retry);main.replaceChildren(box)
 }
-function unlockHall(catalog,v){
- const box=el('article',null,'unlock'),form=el('form'),input=el('input'),button=el('button','进入大厅','primary'),note=el('p','请输入分享人提供的大厅密码。');
- input.type='password';input.placeholder='大厅密码';input.required=true;input.autocomplete='off';
- form.append(input,button);box.append(el('h1','通知大厅'),note,form);main.replaceChildren(box);
+const decode=text=>Uint8Array.from(atob(text),c=>c.charCodeAt(0));
+let session=null;
+async function decrypt(key,data){
+ const k=await crypto.subtle.importKey('raw',key,'AES-GCM',false,['decrypt']);
+ return crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},k,data.slice(12))
+}
+async function unlockCatalog(catalog,key){
+ for(const grant of catalog.grants){
+  let aes;
+  try{aes=await decrypt(key,decode(grant))}catch{continue}
+  const plain=await decrypt(aes,decode(catalog.sealed));
+  return JSON.parse(new TextDecoder().decode(plain))
+ }
+ throw Error('login')
+}
+const exitButton=el('button','退出');
+document.querySelector('header').append(exitButton);
+exitButton.style.display='none';
+function logout(){
+ session=null;version++;exitButton.style.display='none';main.replaceChildren();
+ history.replaceState(null,'',location.pathname);route()
+}
+exitButton.onclick=logout;
+async function accountPage(catalog,v){
+ const box=el('article',null,'unlock'),form=el('form'),user=el('input'),pass=el('input'),button=el('button','登录','primary'),note=el('p','请使用管理员分配的账号和密码。');
+ user.placeholder='账号';user.autocomplete='username';user.required=true;user.autocapitalize='none';user.spellcheck=false;user.setAttribute('aria-label','账号');
+ pass.type='password';pass.autocomplete='current-password';pass.placeholder='密码';pass.setAttribute('aria-label','密码');pass.required=true;pass.style.marginTop='12px';
+ note.setAttribute('role','status');form.append(user,pass,button);box.append(el('h1','登录通知大厅'),note,form);main.replaceChildren(box);
  form.onsubmit=async event=>{
-  event.preventDefault();button.disabled=true;note.textContent='正在验证…';
+  event.preventDefault();button.disabled=true;note.textContent='正在登录…';
   try{
-   const data=Uint8Array.from(atob(catalog.sealed),c=>c.charCodeAt(0)),s=crypto.subtle;
-   const material=await s.importKey('raw',new TextEncoder().encode(input.value),'PBKDF2',false,['deriveKey']);
-   const key=await s.deriveKey({name:'PBKDF2',salt:data.slice(0,16),iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);
-   const plain=await s.decrypt({name:'AES-GCM',iv:data.slice(16,28)},key,data.subarray(28));
-   if(version===v)hall(JSON.parse(new TextDecoder().decode(plain)))
-  }catch{note.textContent='大厅密码不正确，请重试。';input.select()}finally{button.disabled=false}
+   const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(user.value.trim().toLowerCase()+'\0'+pass.value),'PBKDF2',false,['deriveBits']);
+   const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:decode(catalog.salt),iterations:600000,hash:'SHA-256'},material,256);
+   const entries=await unlockCatalog(catalog,bits);
+   if(version===v){session=bits;route(entries)}
+  }catch{pass.value='';pass.focus();note.textContent='账号或密码不正确，请重新输入。'}finally{button.disabled=false}
  }
 }
-async function route(){
+async function route(ready){
  const v=++version;main.textContent='正在载入…';window.scrollTo(0,0);
  try{
   const hash=location.hash.slice(1),match=/^([a-f0-9]{32})\.(locked|[a-f0-9]{64})$/.exec(hash);
   if(hash&&!match)return problem('分享链接不完整','请复制包含 # 及其后所有字符的完整链接。');
-  const catalog=await resource('catalog.json',match?.[1]);if(v!==version)return;
-  const entries=catalog.entries;
-  if(!hash)return unlockHall(catalog,v);
-  if(!entries.some(e=>e.ref===match[1]))return problem('暂时无法打开','目录中没有这条通知。可能刚发布或已撤下，请稍后重试。');
-  if(!globalThis.crypto?.subtle)return problem('浏览器不支持解锁','请复制完整链接，在新版 Chrome、Edge 或 Safari 中打开。');
+  if(!globalThis.crypto?.subtle)return problem('浏览器不支持解锁','请使用新版浏览器。');
+  let entries=Array.isArray(ready)?ready:null;
+  if(!entries){
+   const catalog=await resource('catalog.json');if(v!==version)return;
+   if(session)try{entries=await unlockCatalog(catalog,session)}catch{session=null}
+   if(v!==version)return;
+   if(!entries){exitButton.style.display='none';return accountPage(catalog,v)}
+  }
+  exitButton.style.display='';
+  if(!hash)return hall(entries);
+  const item=entries.find(e=>e.ref===match[1]);
+  if(!item)return problem('暂时无法打开','通知可能尚未生效或已撤下。');
   let data;
   async function unlock(pass){
    if(!data){
-    data=await resource(match[1]+'.bin')
+    data=new Uint8Array(await decrypt(decode(item.outer),await resource(item.file)))
    }
    const s=crypto.subtle;
    const key=pass!==null?await s.deriveKey({name:'PBKDF2',salt:data.slice(0,16),iterations:600000,hash:'SHA-256'},await s.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['decrypt']):await s.importKey('raw',Uint8Array.from(match[2].match(/../g),h=>parseInt(h,16)),'AES-GCM',false,['decrypt']);
@@ -131,6 +160,6 @@ async function route(){
   form.onsubmit=async e=>{e.preventDefault();button.disabled=true;note.textContent='正在解锁…';try{await unlock(input.value)}catch(err){note.textContent=err.message==='network'?'文件尚未载入，请稍后重试。':'无法解锁，请核对访问密码。'}finally{button.disabled=false}}
  }catch(err){if(v===version)problem('暂时无法打开',err.message==='network'?'网站和备用地址均未载入，请检查网络或稍后重试。':'无法解锁，请核对分享链接是否被修改。')}
 }
-window.addEventListener('pageshow',e=>{if(e.persisted)route()});
+window.addEventListener('pageshow',e=>{if(e.persisted){session=null;route()}});
 window.addEventListener('hashchange',route);route()
 </script></body></html>
