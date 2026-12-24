@@ -45,7 +45,24 @@ function hall(entries){
   for(const b of bar.children)b.setAttribute('aria-pressed',b.textContent===filter)
  }
  for(const t of ['全部',...Object.keys(colors)]){const b=el('button',t);b.onclick=()=>{filter=t;draw()};bar.append(b)}
- search.oninput=draw;main.replaceChildren(el('h1','通知大厅'),search,bar,list);draw()
+ const head=el('div',null,'meta'),title=el('h1','通知大厅'),refresh=el('button','↻ 更新'),status=el('small');
+ title.style.cssText='margin:0;color:var(--ink,inherit);flex:1';head.style.marginBottom='12px';
+ refresh.style.color='var(--blue)';status.setAttribute('role','status');
+ head.append(title,refresh);
+ refresh.onclick=async()=>{
+  const v=version;
+  refresh.disabled=true;refresh.textContent='更新中…';status.textContent='';
+  try{
+   const catalog=await resource('catalog.json',true);
+   if(v!==version)return;
+   let latest;
+   try{latest=await unlockCatalog(catalog,session)}catch{if(v===version)logout();return}
+   if(v!==version)return;
+   entries=latest;draw();status.textContent='已更新 · '+new Date().toLocaleTimeString('zh-CN');
+  }catch{status.textContent='更新失败，已保留当前列表，请稍后重试。'}
+  finally{refresh.disabled=false;refresh.textContent='↻ 更新'}
+ };
+ search.oninput=draw;main.replaceChildren(head,search,bar,status,list);draw()
 }
 function show(n){
  const a=el('article');a.append(el('h1',n.title),meta(n));
@@ -64,10 +81,10 @@ function show(n){
 }
 let version=0;
 const mirror='https://raw.githubusercontent.com/georgechan-cn/georgechan-cn.github.io/main/notices/';
-async function resource(name){
+async function resource(name,fresh=false){
  const catalog=name==='catalog.json';
 
- for(const base of ['./',mirror]){
+ for(const base of fresh?[mirror,'./']:['./',mirror]){
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
   try{
    const res=await fetch(base+name+(catalog?'?t='+Date.now():''),{signal:controller.signal,cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer'});
