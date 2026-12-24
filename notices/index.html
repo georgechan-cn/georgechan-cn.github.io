@@ -73,9 +73,9 @@ async function resource(name,ref){
    if(!res.ok)continue;
    if(catalog){
     const data=await res.json();
-    if(data.format!=='anzhi-v1'||!Array.isArray(data.entries))continue;
-    if(ref&&base==='./'&&!data.entries.some(e=>e.ref===ref)){previous=data.entries;continue}
-    return data.entries
+    if(data.format!=='anzhi-v2'||!data.sealed||!Array.isArray(data.entries))continue;
+    if(ref&&base==='./'&&!data.entries.some(e=>e.ref===ref)){previous=data;continue}
+    return data
    }
    const bytes=new Uint8Array(await res.arrayBuffer());
    if(bytes.length>44&&!res.headers.get('Content-Type')?.includes('text/html'))return bytes
@@ -88,13 +88,29 @@ function problem(title,detail){
  const box=empty(title,detail),retry=el('button','重新加载','primary');
  retry.onclick=route;box.append(retry);main.replaceChildren(box)
 }
+function unlockHall(catalog,v){
+ const box=el('article',null,'unlock'),form=el('form'),input=el('input'),button=el('button','进入大厅','primary'),note=el('p','请输入分享人提供的大厅密码。');
+ input.type='password';input.placeholder='大厅密码';input.required=true;input.autocomplete='off';
+ form.append(input,button);box.append(el('h1','通知大厅'),note,form);main.replaceChildren(box);
+ form.onsubmit=async event=>{
+  event.preventDefault();button.disabled=true;note.textContent='正在验证…';
+  try{
+   const data=Uint8Array.from(atob(catalog.sealed),c=>c.charCodeAt(0)),s=crypto.subtle;
+   const material=await s.importKey('raw',new TextEncoder().encode(input.value),'PBKDF2',false,['deriveKey']);
+   const key=await s.deriveKey({name:'PBKDF2',salt:data.slice(0,16),iterations:600000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['decrypt']);
+   const plain=await s.decrypt({name:'AES-GCM',iv:data.slice(16,28)},key,data.subarray(28));
+   if(version===v)hall(JSON.parse(new TextDecoder().decode(plain)))
+  }catch{note.textContent='大厅密码不正确，请重试。';input.select()}finally{button.disabled=false}
+ }
+}
 async function route(){
  const v=++version;main.textContent='正在载入…';window.scrollTo(0,0);
  try{
   const hash=location.hash.slice(1),match=/^([a-f0-9]{32})\.(locked|[a-f0-9]{64})$/.exec(hash);
   if(hash&&!match)return problem('分享链接不完整','请复制包含 # 及其后所有字符的完整链接。');
-  const entries=await resource('catalog.json',match?.[1]);if(v!==version)return;
-  if(!hash)return hall(entries);
+  const catalog=await resource('catalog.json',match?.[1]);if(v!==version)return;
+  const entries=catalog.entries;
+  if(!hash)return unlockHall(catalog,v);
   if(!entries.some(e=>e.ref===match[1]))return problem('暂时无法打开','目录中没有这条通知。可能刚发布或已撤下，请稍后重试。');
   if(!globalThis.crypto?.subtle)return problem('浏览器不支持解锁','请复制完整链接，在新版 Chrome、Edge 或 Safari 中打开。');
   let data;
@@ -114,5 +130,6 @@ async function route(){
   form.onsubmit=async e=>{e.preventDefault();button.disabled=true;note.textContent='正在解锁…';try{await unlock(input.value)}catch(err){note.textContent=err.message==='network'?'文件尚未载入，请稍后重试。':'无法解锁，请核对访问密码。'}finally{button.disabled=false}}
  }catch(err){if(v===version)problem('暂时无法打开',err.message==='network'?'网站和备用地址均未载入，请检查网络或稍后重试。':'无法解锁，请核对分享链接是否被修改。')}
 }
+window.addEventListener('pageshow',e=>{if(e.persisted)route()});
 window.addEventListener('hashchange',route);route()
 </script></body></html>
